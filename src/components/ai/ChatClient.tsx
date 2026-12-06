@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import GithubSlugger from "github-slugger";
+import { track } from "@/lib/analytics";
 import { extractPreferences } from "@/lib/user/extractor";
 import {
   createEmptyProfile,
@@ -47,6 +48,14 @@ export default function ChatClient() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const idRef = useRef(0);
   const restoredRef = useRef(false);
+  const chatStartedRef = useRef(false);
+
+  // 首次挂载时上报 chat_session_start（整个会话只报一次）
+  useEffect(() => {
+    if (chatStartedRef.current) return;
+    chatStartedRef.current = true;
+    track("chat_session_start");
+  }, []);
 
   const { profile, ready, updateProfile, addChatMessage, clearChatHistory } = useUserProfile();
 

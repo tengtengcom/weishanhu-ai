@@ -5,9 +5,15 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeSlug from "rehype-slug";
 import PostCard from "@/components/posts/PostCard";
+import PostCTA from "@/components/posts/PostCTA";
 import VisitTracker from "@/components/posts/VisitTracker";
 import { getAllSlugs, getPostBySlug, getRelatedPosts } from "@/lib/posts/loader";
-import { articleJsonLd } from "@/lib/seo/jsonld";
+import {
+  articleJsonLd,
+  touristDestinationJsonLd,
+  extractFaqsFromMarkdown,
+  faqPageJsonLd,
+} from "@/lib/seo/jsonld";
 
 interface PostPageProps {
   params: Promise<{ slug: string }>;
@@ -43,13 +49,28 @@ export default async function PostDetailPage({ params }: PostPageProps) {
   if (!post) notFound();
 
   const related = getRelatedPosts(post.slug);
+  const faqs = extractFaqsFromMarkdown(post.body);
+  const faqLd = faqPageJsonLd(faqs);
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+      {/* Article JSON-LD —— 单篇攻略的文章元信息 */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd(post)) }}
       />
+      {/* TouristDestination JSON-LD —— 微山湖作为目的地的声明（每篇文章都带） */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(touristDestinationJsonLd()) }}
+      />
+      {/* FAQPage JSON-LD —— 仅当文章存在「常见问题」段落时才注入 */}
+      {faqLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }}
+        />
+      )}
       <VisitTracker slug={post.slug} />
 
       <nav className="text-sm text-gray-400">
@@ -94,14 +115,7 @@ export default async function PostDetailPage({ params }: PostPageProps) {
       <div className="mt-12 rounded-2xl bg-gradient-to-br from-teal-50 to-cyan-50 p-6 text-center">
         <p className="text-lg font-semibold text-gray-900">想去微山湖？先把门票订好</p>
         <p className="mt-1 text-sm text-gray-600">官方渠道购票，避免现场排队和高价票</p>
-        <a
-          href={post.cta.url}
-          target="_blank"
-          rel="nofollow sponsored noopener noreferrer"
-          className="mt-4 inline-flex h-11 items-center justify-center rounded-full bg-teal-600 px-6 text-sm font-medium text-white transition-colors hover:bg-teal-700"
-        >
-          {post.cta.text}
-        </a>
+        <PostCTA postSlug={post.slug} url={post.cta.url} text={post.cta.text} />
       </div>
 
       {related.length > 0 ? (
