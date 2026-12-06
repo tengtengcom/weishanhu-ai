@@ -1,0 +1,13 @@
+# Netlify 部署配置
+# Netlify 会自动检测 Next.js 框架，这里显式声明保证兼容性
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "20"
+  NPM_FLAGS = "--no-audit --no-fund"
+
+# Next.js Runtime —— Netlify 官方插件，把 Next.js Route Handler 转成 Netlify Functions
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
