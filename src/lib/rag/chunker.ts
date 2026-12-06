@@ -6,6 +6,8 @@ export interface Chunk {
   postSlug: string;
   /** 二级标题；导语/概览用固定标题 */
   sectionTitle: string;
+  /** 章节对应的标题原文（用于详情页深链接锚点） */
+  anchor: string;
   content: string;
   /** 估算 token 数 */
   tokenCount: number;
@@ -87,17 +89,18 @@ function packParagraphs(paragraphs: string[]): string[] {
 }
 
 /** 拆出以 `## ` / `### ` 开头的章节，H3 会带上所属 H2 作为路径前缀 */
-function splitSections(body: string): { title: string; text: string }[] {
-  const sections: { title: string; text: string }[] = [];
+function splitSections(body: string): { title: string; anchor: string; text: string }[] {
+  const sections: { title: string; anchor: string; text: string }[] = [];
   const lines = body.split("\n");
 
   let h2 = "";
   let currentTitle = "导语";
+  let currentAnchor = "";
   let currentLines: string[] = [];
 
   const flush = () => {
     const text = currentLines.join("\n").trim();
-    if (text) sections.push({ title: currentTitle, text });
+    if (text) sections.push({ title: currentTitle, anchor: currentAnchor, text });
     currentLines = [];
   };
 
@@ -106,10 +109,12 @@ function splitSections(body: string): { title: string; text: string }[] {
       flush();
       h2 = line.replace(/^##\s+/, "").trim();
       currentTitle = h2;
+      currentAnchor = h2;
     } else if (/^###\s+/.test(line)) {
       flush();
       const h3 = line.replace(/^###\s+/, "").trim();
       currentTitle = h2 ? `${h2} › ${h3}` : h3;
+      currentAnchor = h3;
     } else {
       currentLines.push(line);
     }
@@ -130,11 +135,12 @@ export function chunkPost(post: Post): Chunk[] {
     publishDate: post.publishDate,
   };
 
-  const drafts: { sectionTitle: string; content: string }[] = [];
+  const drafts: { sectionTitle: string; anchor: string; content: string }[] = [];
 
   // 文章概览块：标题 + 摘要 + 标签，方便回答"推荐/概览"类问题
   drafts.push({
     sectionTitle: "文章概览",
+    anchor: "",
     content: [
       `《${post.title}》`,
       post.description,
@@ -152,6 +158,7 @@ export function chunkPost(post: Post): Chunk[] {
     packed.forEach((text, index) => {
       drafts.push({
         sectionTitle: index === 0 ? section.title : `${section.title}（续）`,
+        anchor: section.anchor,
         content: index === 0 ? `${section.title}\n\n${text}` : text,
       });
     });
@@ -161,6 +168,7 @@ export function chunkPost(post: Post): Chunk[] {
     chunkId: `${post.slug}#${index}`,
     postSlug: post.slug,
     sectionTitle: draft.sectionTitle,
+    anchor: draft.anchor,
     content: draft.content,
     tokenCount: estimateTokens(draft.content),
     metadata,

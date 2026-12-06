@@ -81,7 +81,8 @@ async function main() {
   if (fs.existsSync(DB_PATH)) fs.rmSync(DB_PATH);
 
   const db = new Database(DB_PATH);
-  db.pragma("journal_mode = WAL");
+  // 用默认回滚日志，保证 .sqlite 单文件可直接部署（WAL 会产生 -wal/-shm 附属文件）
+  db.pragma("journal_mode = DELETE");
   db.exec(`
     CREATE TABLE chunks (
       chunk_id      TEXT PRIMARY KEY,
@@ -116,7 +117,7 @@ async function main() {
         embedding: JSON.stringify(embedding.vectors[index]),
         dim: embedding.dim,
         token_count: chunk.tokenCount,
-        metadata: JSON.stringify(chunk.metadata),
+        metadata: JSON.stringify({ ...chunk.metadata, anchor: chunk.anchor }),
       });
     });
     insertMeta.run("built_at", new Date().toISOString());
