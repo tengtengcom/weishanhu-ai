@@ -3,6 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import GithubSlugger from "github-slugger";
+import { extractPreferences } from "@/lib/user/extractor";
+import {
+  createEmptyProfile,
+  mergeProfile,
+  toPromptProfile,
+  useUserProfile,
+} from "@/lib/user/profile";
 
 interface Citation {
   index: number;
@@ -39,6 +46,27 @@ export default function ChatClient() {
   const [error, setError] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const idRef = useRef(0);
+  const restoredRef = useRef(false);
+
+  const { profile, ready, updateProfile, addChatMessage, clearChatHistory } = useUserProfile();
+
+  // 从档案恢复最近对话（不含引用角标）
+  useEffect(() => {
+    if (!ready || restoredRef.current || !profile) return;
+    restoredRef.current = true;
+    const history = profile.chatHistory
+      .filter((message) => message.role !== "system")
+      .slice(-12);
+    if (history.length > 0) {
+      setMessages(
+        history.map((message, index) => ({
+          id: `history-${index}`,
+          role: message.role === "assistant" ? "assistant" : "user",
+          content: message.content,
+        })),
+      );
+    }
+  }, [ready, profile]);
 
   useEffect(() => {
     const node = scrollRef.current;
@@ -65,12 +93,19 @@ export default function ChatClient() {
     setInput("");
     setLoading(true);
 
+    // 先从这句话里抽取偏好，更新档案并带给后端
+    const patch = extractPreferences(nextMessages);
+    const mergedProfile = mergeProfile(profile ?? createEmptyProfile(), patch);
+    updateProfile(patch);
+    addChatMessage({ role: "user", content: question });
+
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           messages: nextMessages.map(({ role, content }) => ({ role, content })),
+          profile: toPromptProfile(mergedProfile),
         }),
       });
       const data = (await response.json()) as {
@@ -84,15 +119,17 @@ export default function ChatClient() {
         return;
       }
 
+      const answer = data.content ?? "";
       setMessages([
         ...nextMessages,
         {
           id: nextId("a"),
           role: "assistant",
-          content: data.content ?? "",
+          content: answer,
           citations: data.citations ?? [],
         },
       ]);
+      addChatMessage({ role: "assistant", content: answer });
     } catch {
       setError("网络异常，请检查网络后重试");
     } finally {
@@ -110,7 +147,18 @@ export default function ChatClient() {
   function clearChat() {
     setMessages([]);
     setError(null);
+    clearChatHistory();
   }
+
+  const preferenceSummary = (() => {
+    if (!profile) return "";
+    const parts: string[] = [];
+    if (profile.audience?.length) parts.push(profile.audience.join("、"));
+    if (profile.budget) parts.push(`预算${profile.budget}`);
+    if (profile.duration) parts.push(profile.duration);
+    if (profile.interests.length > 0) parts.push(profile.interests.slice(0, 3).join("、"));
+    return parts.join(" · ");
+  })();
 
   return (
     <div className="mx-auto flex h-[calc(100dvh-8.5rem)] max-w-3xl flex-col px-4 py-4 sm:px-6">
@@ -118,6 +166,9 @@ export default function ChatClient() {
         <div>
           <h1 className="text-xl font-bold text-gray-900">AI 助手</h1>
           <p className="text-xs text-gray-400">基于 30 篇微山湖攻略回答问题，回答附带引用来源</p>
+          {preferenceSummary ? (
+            <p className="mt-1 text-xs text-teal-600">已记住你的偏好：{preferenceSummary}</p>
+          ) : null}
         </div>
         <button
           type="button"

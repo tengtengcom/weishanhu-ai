@@ -1,10 +1,13 @@
 import { retrieve, getRelevanceThreshold } from "@/lib/rag/retriever";
 import { buildRagPrompt } from "@/lib/rag/prompt";
+import { buildProfileInjection } from "@/lib/user/injection";
 import { chatCompletion, LlmError, type ChatMessage } from "@/lib/llm/deepseek";
+import type { ProfileForPrompt } from "@/types/user";
 
 interface ChatRequestBody {
   messages?: { role?: string; content?: string }[];
   sessionId?: string;
+  profile?: ProfileForPrompt;
 }
 
 const MAX_MESSAGES = 20;
@@ -12,8 +15,60 @@ const MAX_CONTENT_LENGTH = 2000;
 const RETRIEVE_TOP_K = 6;
 const HISTORY_TURNS = 6;
 
+const ALLOWED_AUDIENCE = ["亲子", "情侣", "摄影", "老人", "学生"];
+const ALLOWED_BUDGET = ["低", "中", "高"];
+
 const NO_RELEVANT_ANSWER =
   "抱歉，攻略库里暂时没有找到和这个问题直接相关的信息。你可以换个问法，或者问我微山湖的荷花观赏时间、微山岛怎么玩、交通住宿、美食和预算这类问题。";
+
+function sanitizeProfile(input: unknown): ProfileForPrompt | undefined {
+  if (!input || typeof input !== "object") return undefined;
+  const raw = input as Record<string, unknown>;
+
+  const audience = Array.isArray(raw.audience)
+    ? raw.audience
+        .map(String)
+        .filter((item) => ALLOWED_AUDIENCE.includes(item))
+        .slice(0, 5)
+    : undefined;
+
+  const budget =
+    typeof raw.budget === "string" && ALLOWED_BUDGET.includes(raw.budget)
+      ? raw.budget
+      : undefined;
+
+  const duration =
+    typeof raw.duration === "string" && /^[^<>\n]{1,10}$/.test(raw.duration)
+      ? raw.duration
+      : undefined;
+
+  const interests = Array.isArray(raw.interests)
+    ? raw.interests
+        .map(String)
+        .filter((item) => item.length > 0 && item.length <= 12)
+        .slice(0, 8)
+    : undefined;
+
+  const visitedPosts = Array.isArray(raw.visitedPosts)
+    ? raw.visitedPosts
+        .map(String)
+        .filter((item) => /^[a-z0-9-]{1,80}$/.test(item))
+        .slice(0, 10)
+    : undefined;
+
+  const profile: ProfileForPrompt = {
+    audience: audience?.length ? audience : undefined,
+    budget,
+    duration,
+    interests: interests?.length ? interests : undefined,
+    visitedPosts: visitedPosts?.length ? visitedPosts : undefined,
+  };
+
+  const hasAny = Boolean(
+    profile.audience || profile.budget || profile.duration || profile.interests || profile.visitedPosts,
+  );
+  return hasAny ? profile : undefined;
+}
 
 function sanitizeMessages(input: ChatRequestBody["messages"]): ChatMessage[] {
   if (!Array.isArray(input)) return [];
@@ -71,7 +126,10 @@ export async function POST(request: Request) {
     return Response.json({ content: NO_RELEVANT_ANSWER, citations: [] });
   }
 
-  const systemPrompt = buildRagPrompt(relevant.map((chunk) => chunk.content));
+  const systemPrompt = buildRagPrompt(
+    relevant.map((chunk) => chunk.content),
+    buildProfileInjection(sanitizeProfile(body.profile)),
+  );
   const history = messages.slice(0, -1).slice(-HISTORY_TURNS);
   const llmMessages: ChatMessage[] = [
     { role: "system", content: systemPrompt },

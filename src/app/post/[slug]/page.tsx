@@ -5,6 +5,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeSlug from "rehype-slug";
 import PostCard from "@/components/posts/PostCard";
+import VisitTracker from "@/components/posts/VisitTracker";
 import { getAllSlugs, getPostBySlug, getRelatedPosts } from "@/lib/posts/loader";
 import { articleJsonLd } from "@/lib/seo/jsonld";
 
@@ -49,6 +50,7 @@ export default async function PostDetailPage({ params }: PostPageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd(post)) }}
       />
+      <VisitTracker slug={post.slug} />
 
       <nav className="text-sm text-gray-400">
         <Link href="/posts" className="hover:text-teal-600">

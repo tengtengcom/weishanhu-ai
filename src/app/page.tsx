@@ -1,4 +1,6 @@
 import Link from "next/link";
+import HomeRecommendations from "@/components/home/HomeRecommendations";
+import { getAllPostMeta } from "@/lib/posts/loader";
 
 const features = [
   {
@@ -22,6 +24,8 @@ const features = [
 ];
 
 export default function Home() {
+  const posts = getAllPostMeta();
+
   return (
     <div className="flex flex-col">
       {/* Hero Section */}
@@ -54,6 +58,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* 个性化推荐 */}
+      <HomeRecommendations posts={posts} />
 
       {/* Feature Cards */}
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
