@@ -32,6 +32,11 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+
+# vector index（由 npm run build:index 生成，不入库）
+/data/*.sqlite
+/data/*.sqlite-*
 
 # vercel
 .vercel

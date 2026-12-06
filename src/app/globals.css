@@ -12,15 +12,177 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family:
+    var(--font-geist-sans),
+    "PingFang SC",
+    "Hiragino Sans GB",
+    "Microsoft YaHei",
+    "Source Han Sans SC",
+    Arial,
+    Helvetica,
+    sans-serif;
+}
+
+/* ---------- Markdown 正文样式（详情页） ---------- */
+.prose-wl {
+  color: #374151;
+  font-size: 1rem;
+  line-height: 1.9;
+  word-break: break-word;
+}
+
+.prose-wl > *:first-child {
+  margin-top: 0;
+}
+
+.prose-wl h2 {
+  margin: 2.25rem 0 0.85rem;
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.4;
+  scroll-margin-top: 5rem;
+}
+
+.prose-wl h3 {
+  margin: 1.75rem 0 0.6rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #111827;
+  line-height: 1.5;
+  scroll-margin-top: 5rem;
+}
+
+.prose-wl p {
+  margin: 0.85rem 0;
+}
+
+.prose-wl strong {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.prose-wl a {
+  color: #0d9488;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.prose-wl ul,
+.prose-wl ol {
+  margin: 0.85rem 0;
+  padding-left: 1.4rem;
+}
+
+.prose-wl ul {
+  list-style: disc;
+}
+
+.prose-wl ol {
+  list-style: decimal;
+}
+
+.prose-wl li {
+  margin: 0.35rem 0;
+}
+
+.prose-wl li > ul,
+.prose-wl li > ol {
+  margin: 0.25rem 0;
+}
+
+.prose-wl blockquote {
+  margin: 1rem 0;
+  padding: 0.25rem 0 0.25rem 1rem;
+  border-left: 3px solid #14b8a6;
+  color: #4b5563;
+  background: #f0fdfa;
+}
+
+.prose-wl hr {
+  margin: 2rem 0;
+  border: 0;
+  border-top: 1px solid #e5e7eb;
+}
+
+.prose-wl table {
+  display: block;
+  width: 100%;
+  margin: 1.15rem 0;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.prose-wl th,
+.prose-wl td {
+  border: 1px solid #e5e7eb;
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.prose-wl th {
+  background: #f9fafb;
+  font-weight: 600;
+  color: #111827;
+}
+
+.prose-wl tr:nth-child(even) td {
+  background: #fcfcfd;
+}
+
+.prose-wl code {
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.3rem;
+  background: #f3f4f6;
+  font-size: 0.875em;
+  color: #be123c;
+}
+
+.prose-wl pre {
+  margin: 1.15rem 0;
+  padding: 1rem 1.15rem;
+  overflow-x: auto;
+  border-radius: 0.75rem;
+  background: #0f172a;
+  color: #e5e7eb;
+  font-size: 0.85rem;
+  line-height: 1.7;
+}
+
+.prose-wl pre code {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.prose-wl img {
+  max-width: 100%;
+  height: auto;
+  margin: 1.15rem 0;
+  border-radius: 0.75rem;
+}
+
+/* 移动端正文稍微收一点字号，避免换行错乱 */
+@media (max-width: 640px) {
+  .prose-wl {
+    font-size: 0.95rem;
+    line-height: 1.85;
+  }
+
+  .prose-wl h2 {
+    font-size: 1.25rem;
+  }
+
+  .prose-wl table {
+    font-size: 0.82rem;
+  }
 }

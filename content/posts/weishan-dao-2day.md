@@ -6,7 +6,7 @@ tags: [微山湖, 两日游, 微山岛, 大运河]
 audience: [亲子, 情侣]
 budget: 中
 duration: 2天3晚
-coverImage: /images/cover/2day.jpg
+coverImage: /images/cover/weishan-dao-2day.svg
 publishDate: 2026-05-10
 readingTime: 12
 cta:

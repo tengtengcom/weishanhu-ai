@@ -6,7 +6,7 @@ tags: [微山湖, 亲子, 一日游]
 audience: [亲子]
 budget: 中
 duration: 1天
-coverImage: /images/cover/family.jpg
+coverImage: /images/cover/weishan-island-family.svg
 publishDate: 2026-06-15
 readingTime: 9
 cta:

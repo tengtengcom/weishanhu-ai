@@ -6,7 +6,7 @@ tags: [微山湖, 荷花, 摄影, 季节]
 audience: [摄影, 情侣, 学生]
 budget: 低
 duration: 1天
-coverImage: /images/cover/huahua.jpg
+coverImage: /images/cover/weishan-dao-huahua.svg
 publishDate: 2026-06-01
 readingTime: 8
 cta:
