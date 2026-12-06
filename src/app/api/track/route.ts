@@ -112,9 +112,20 @@ async function reportToGA4(payload: TrackRequestBody, clientIp?: string, userAge
 
 /* ===================== Plausible Event API ===================== */
 
-/** Plausible 服务端上报 —— 配置了 PLAUSIBLE_DOMAIN 才会真正发请求 */
+/**
+ * Plausible 服务端上报
+ * 支持两种模式，和 layout.tsx 的前端脚本保持一致：
+ *   1. 有 PLAUSIBLE_SCRIPT_ID  → 从专属脚本解析出 domain（需要从 Plausible Dashboard 看 site domain 填到 PLAUSIBLE_DOMAIN）
+ *   2. 只有 PLAUSIBLE_DOMAIN   → 直接用
+ * 注意：Plausible /api/event 服务端上报**必须传正确的 domain**，script id 本身不参与请求
+ */
 async function reportToPlausible(payload: TrackRequestBody, requestHost?: string) {
-  const domain = process.env.PLAUSIBLE_DOMAIN?.trim();
+  // 两种 env 模式哪个配了都能工作 —— 但 domain 是 Plausible /api/event 必填的
+  const domain =
+    process.env.PLAUSIBLE_DOMAIN?.trim() ||
+    // 如果只配了 script id，也尝试用 request host 兜底（本地开发时 URL 会显示 localhost:3000）
+    requestHost ||
+    undefined;
   if (!domain) return;
 
   const origin = requestHost ? `https://${requestHost}` : "http://localhost:3000";

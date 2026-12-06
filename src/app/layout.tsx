@@ -115,17 +115,31 @@ function GoogleAnalyticsScript() {
   );
 }
 
-/** 条件注入 Plausible 脚本；未配置 domain 时不注入 */
+/**
+ * 条件注入 Plausible 脚本
+ * 支持两种模式（优先级从上到下，哪个配了用哪个）：
+ *   1. 专属脚本模式：PLAUSIBLE_SCRIPT_ID=pa-xxxxxx  → 精确匹配你 Plausible 后台给的 id
+ *   2. 标准 domain 模式：PLAUSIBLE_DOMAIN=your-site.vercel.app  → 通用 script.js
+ * 两个都没配时不注入任何内容（零侵入，本地开发也不报错）
+ */
 function PlausibleScript() {
+  // 优先：专属脚本 id（Plausible 新站点默认给的 pa-xxx 形式）
+  const scriptId = process.env.PLAUSIBLE_SCRIPT_ID?.trim();
+  if (scriptId) {
+    return <script defer src={`https://plausible.io/js/${scriptId}.js`} />;
+  }
+  // 次选：标准 domain 模式
   const domain = process.env.PLAUSIBLE_DOMAIN?.trim();
-  if (!domain) return null;
-  return (
-    <script
-      defer
-      data-domain={domain}
-      src="https://plausible.io/js/script.js"
-    />
-  );
+  if (domain) {
+    return (
+      <script
+        defer
+        data-domain={domain}
+        src="https://plausible.io/js/script.js"
+      />
+    );
+  }
+  return null;
 }
 
 export default function RootLayout({
