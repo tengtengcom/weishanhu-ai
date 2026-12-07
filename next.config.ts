@@ -5,11 +5,9 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
-  // better-sqlite3 是原生模块，交给 Node 直接 require，不参与打包
-  serverExternalPackages: ["better-sqlite3"],
-  // 让部署产物包含向量索引文件（运行时按路径读取，静态分析追踪不到）
+  // 让部署产物包含 JSON 索引（运行时按路径读取，静态分析追踪不到）
   outputFileTracingIncludes: {
-    "/api/chat": ["./data/vector-index.sqlite"],
+    "/api/chat": ["./data/vector-index.json"],
   },
   turbopack: {
     root: path.resolve(process.cwd()),

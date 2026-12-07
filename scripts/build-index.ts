@@ -134,7 +134,30 @@ async function main() {
     .get() as { c: number };
   db.close();
 
+  // 同时输出纯 JSON 索引，runtime 优先读这个（Netlify Functions 里 better-sqlite3 原生模块无法加载）
+  const jsonPath = path.join(DATA_DIR, "vector-index.json");
+  const jsonPayload = {
+    info: {
+      provider: embedding.provider,
+      model: embedding.model,
+      dim: embedding.dim,
+      postCount: posts.length,
+      chunkCount: chunks.length,
+      builtAt: new Date().toISOString(),
+    },
+    chunks: chunks.map((chunk, index) => ({
+      postSlug: chunk.postSlug,
+      sectionTitle: chunk.sectionTitle,
+      content: chunk.content,
+      anchor: chunk.anchor,
+      title: chunk.metadata.title ?? chunk.postSlug,
+      embedding: embedding.vectors[index],
+    })),
+  };
+  fs.writeFileSync(jsonPath, JSON.stringify(jsonPayload));
+
   console.log(`[4/4] 写入 SQLite：${DB_PATH}`);
+  console.log(`[5/5] 写入 JSON  ：${jsonPath}`);
   console.log("");
   console.log("=== 索引统计 ===");
   console.log(`  文章数        : ${posts.length}`);
@@ -144,6 +167,7 @@ async function main() {
   console.log(`  向量维度      : ${embedding.dim}`);
   console.log(`  Embedding     : ${embedding.provider} / ${embedding.model}`);
   console.log(`  数据库大小    : ${formatBytes(fs.statSync(DB_PATH).size)}`);
+  console.log(`  JSON 大小     : ${formatBytes(fs.statSync(jsonPath).size)}`);
   console.log("");
   console.log("完成 ✅");
 }
