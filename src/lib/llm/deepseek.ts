@@ -39,6 +39,9 @@ async function requestOnce(messages: ChatMessage[]): Promise<string> {
     (process.env.LLM_ENDPOINT || process.env.DEEPSEEK_BASE_URL)?.trim() || DEFAULT_ENDPOINT;
   const model = (process.env.LLM_MODEL || process.env.DEEPSEEK_MODEL)?.trim() || DEFAULT_MODEL;
 
+  // 调试日志：Netlify Functions 会打印到 Functions Logs
+  console.log("[llm] endpoint=" + endpoint + " model=" + model + " key_len=" + (apiKey?.length || 0) + " key_tail=" + (apiKey ? apiKey.slice(-6) : "N/A"));
+
   const response = await fetch(endpoint, {
     method: "POST",
     headers: {
