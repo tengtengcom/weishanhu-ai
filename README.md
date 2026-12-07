@@ -72,7 +72,7 @@ weishanhu-ai/
 - npm 10+ ✓（已装）
 - Python 3.11+（用于 RAG 后端）
 - 需要你手动提供的 key：
-  - `DEEPSEEK_API_KEY`
+  - `LLM_API_KEY`（配合 `LLM_ENDPOINT` / `LLM_MODEL`，如智谱 GLM-4-Flash 免费模型）
   - `SENSENOVA_API_KEY`（可选，作 fallback）
   - `VERCEL_TOKEN`（stage5）
   - `PLAUSIBLE_DOMAIN`（stage5）

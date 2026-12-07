@@ -1,5 +1,6 @@
 /**
- * DeepSeek 对话接口（OpenAI 兼容），直接用原生 fetch，不引入 SDK。
+ * 对话接口（OpenAI 兼容），直接用原生 fetch，不引入 SDK。
+ * 默认走 DeepSeek，配置 LLM_ENDPOINT / LLM_MODEL 即可切换到智谱 GLM 等兼容服务。
  */
 
 export interface ChatMessage {
@@ -24,17 +25,19 @@ const DEFAULT_MODEL = "deepseek-chat";
 const TIMEOUT_MS = 30_000;
 
 async function requestOnce(messages: ChatMessage[]): Promise<string> {
-  const apiKey = process.env.DEEPSEEK_API_KEY?.trim();
+  // 优先读通用变量 LLM_*，同时兼容旧的 DEEPSEEK_* 命名
+  const apiKey = (process.env.LLM_API_KEY || process.env.DEEPSEEK_API_KEY)?.trim();
   if (!apiKey) {
     throw new LlmError(
-      "AI 服务未配置：请在 .env.local 中填写 DEEPSEEK_API_KEY",
+      "AI 服务未配置：请在 .env.local 中填写 LLM_API_KEY",
       503,
       "missing_api_key",
     );
   }
 
-  const endpoint = process.env.DEEPSEEK_BASE_URL?.trim() || DEFAULT_ENDPOINT;
-  const model = process.env.DEEPSEEK_MODEL?.trim() || DEFAULT_MODEL;
+  const endpoint =
+    (process.env.LLM_ENDPOINT || process.env.DEEPSEEK_BASE_URL)?.trim() || DEFAULT_ENDPOINT;
+  const model = (process.env.LLM_MODEL || process.env.DEEPSEEK_MODEL)?.trim() || DEFAULT_MODEL;
 
   const response = await fetch(endpoint, {
     method: "POST",
